@@ -18,7 +18,8 @@ export async function setDisplayName(userId: string, newDisplayName: string): Pr
     const db = serverState.mongoClient.db(serverState.mongoDbName);
     await db.collection('users').updateOne({ userId }, { $set: { displayName: newDisplayName } });
     return { success: true };
-  } catch {
+  } catch (e) {
+    console.error('setDisplayName failed:', e);
     return { success: false };
   }
 }
@@ -35,7 +36,8 @@ export async function setEmail(userId: string, normalizedEmail: string): Promise
 
     await db.collection('users').updateOne({ userId }, { $set: { email: normalizedEmail } });
     return { success: true };
-  } catch {
+  } catch (e) {
+    console.error('setEmail failed:', e);
     return { success: false };
   }
 }
@@ -49,7 +51,8 @@ export async function setProfileImageId(
     const db = serverState.mongoClient.db(serverState.mongoDbName);
     await db.collection('users').updateOne({ userId }, { $set: { profileImageId: newProfileImageId } });
     return { success: true };
-  } catch {
+  } catch (e) {
+    console.error('setProfileImageId failed:', e);
     return { success: false };
   }
 }
@@ -63,7 +66,8 @@ export async function setProfileImageUrl(
     const db = serverState.mongoClient.db(serverState.mongoDbName);
     await db.collection('users').updateOne({ userId }, { $set: { profileImageUrl: newProfileImageUrl } });
     return { success: true };
-  } catch {
+  } catch (e) {
+    console.error('setProfileImageUrl failed:', e);
     return { success: false };
   }
 }
@@ -74,7 +78,8 @@ export async function invalidateSession({ sessionId }: { sessionId: string }): P
     const db = serverState.mongoClient.db(serverState.mongoDbName);
     await db.collection('sessions').deleteOne({ sessionId });
     return { success: true };
-  } catch {
+  } catch (e) {
+    console.error('invalidateSession failed:', e);
     return { success: false };
   }
 }
@@ -93,7 +98,8 @@ export async function insertSession({
     const db = serverState.mongoClient.db(serverState.mongoDbName);
     await db.collection('sessions').insertOne({ userId, sessionId, expiresAt });
     return { success: true };
-  } catch {
+  } catch (e) {
+    console.error('insertSession failed:', e);
     return { success: false };
   }
 }
@@ -121,7 +127,8 @@ export async function getUserRawSession(
       verified: session.verified,
       websocketEndpoint: session.websocketEndpoint,
     };
-  } catch {
+  } catch (e) {
+    console.error('getUserRawSession failed:', e);
     return null;
   }
 }
@@ -146,7 +153,8 @@ export async function getUserByEmail(email: string): Promise<UserWithPassword | 
       profileImageId: user.profileImageId,
       profileImageUrl: user.profileImageUrl,
     };
-  } catch {
+  } catch (e) {
+    console.error('getUserByEmail failed:', e);
     return null;
   }
 }
@@ -171,7 +179,8 @@ export async function getUserByGoogleId(googleId: string): Promise<UserWithPassw
       profileImageId: user.profileImageId,
       profileImageUrl: user.profileImageUrl,
     };
-  } catch {
+  } catch (e) {
+    console.error('getUserByGoogleId failed:', e);
     return null;
   }
 }
@@ -201,7 +210,8 @@ export async function getUserBySession(sessionId: string): Promise<UserWithPassw
       profileImageUrl: user.profileImageUrl,
       googleId: user.googleId,
     };
-  } catch {
+  } catch (e) {
+    console.error('getUserBySession failed:', e);
     return null;
   }
 }
@@ -269,7 +279,8 @@ export async function createUser({
       profileImageId: user.profileImageId,
       profileImageUrl: user.profileImageUrl,
     };
-  } catch {
+  } catch (e) {
+    console.error('createUser failed:', e);
     return null;
   }
 }
@@ -284,7 +295,8 @@ export async function insertAuthCode(
     const db = serverState.mongoClient.db(serverState.mongoDbName);
     await db.collection('authCodes').insertOne({ authCode, userId, status });
     return { success: true };
-  } catch {
+  } catch (e) {
+    console.error('insertAuthCode failed:', e);
     return { success: false };
   }
 }
@@ -303,7 +315,8 @@ export async function getUserIdByAuthCode(
       userId: authCodeDoc.userId,
       status: authCodeDoc.status,
     };
-  } catch {
+  } catch (e) {
+    console.error('getUserIdByAuthCode failed:', e);
     return null;
   }
 }
@@ -321,7 +334,8 @@ export async function isAppAuthorizedToSeeUser(
 
     const userAppSession = await getUserRawSession(app, userId, authorizedApp == null ? null : true);
     return !!userAppSession;
-  } catch {
+  } catch (e) {
+    console.error('isAppAuthorizedToSeeUser failed:', e);
     return false;
   }
 }
@@ -362,7 +376,8 @@ export async function authorizeAppToSeeUser(
       .insertOne({ app: payload.app, userId, websocketEndpoint: payload.websocketEndpoint, verified });
 
     return { success: true };
-  } catch {
+  } catch (e) {
+    console.error('authorizeAppToSeeUser failed:', e);
     return { success: false };
   }
 }
@@ -382,7 +397,8 @@ export async function getUserAppSession(userId: string, app: string, verified: b
       verified: session.verified,
       websocketEndpoint: session.websocketEndpoint ?? authorizedApp?.websocketEndpoint,
     };
-  } catch {
+  } catch (e) {
+    console.error('getUserAppSession failed:', e);
     return null;
   }
 }
@@ -414,7 +430,8 @@ export async function getUserAppSessions(userId: string): Promise<
         websocketEndpoint: session.websocketEndpoint ?? authorizedApp?.websocketEndpoint,
       };
     });
-  } catch {
+  } catch (e) {
+    console.error('getUserAppSessions failed:', e);
     return [];
   }
 }
@@ -429,7 +446,8 @@ export async function removeUserAppSession(
     const db = serverState.mongoClient.db(serverState.mongoDbName);
     await db.collection('userAppSessions').deleteOne({ userId, app, verified });
     return { success: true };
-  } catch {
+  } catch (e) {
+    console.error('removeUserAppSession failed:', e);
     return { success: false };
   }
 }
@@ -455,7 +473,8 @@ export async function getAuthorizedApp(appName: string): Promise<{
       apiKey: app.apiKey,
       websocketEndpoint: app.websocketEndpoint,
     };
-  } catch {
+  } catch (e) {
+    console.error('getAuthorizedApp failed:', e);
     return null;
   }
 }
@@ -474,7 +493,8 @@ export async function getAuthorizedApps(): Promise<
       apiKey: app.apiKey,
       websocketEndpoint: app.websocketEndpoint,
     }));
-  } catch {
+  } catch (e) {
+    console.error('getAuthorizedApps failed:', e);
     return [];
   }
 }
@@ -484,7 +504,8 @@ export async function getAuthorizedAppsSanitized(): Promise<{ name: string; disp
     return getAuthorizedApps().then((apps) =>
       apps.map((app) => ({ name: app.name, displayName: app.displayName, url: app.url }))
     );
-  } catch {
+  } catch (e) {
+    console.error('getAuthorizedAppsSanitized failed:', e);
     return [];
   }
 }
@@ -612,19 +633,20 @@ export async function findUsers({
       users: users.slice(0, usersPerPage).map(mapAdminUser),
       hasMore: users.length > usersPerPage,
     };
-  } catch {
+  } catch (e) {
+    console.error('findUsers failed:', e);
     return { users: [], hasMore: false };
   }
 }
 
-/** Returns all applications that appear in a role assigned to at least one user. */
 export async function getUserRoleApplications(): Promise<string[]> {
   try {
     const serverState = getServerState();
     const db = serverState.mongoClient.db(serverState.mongoDbName);
     const applications = await db.collection('users').distinct('roles.application');
     return applications.filter((app): app is string => typeof app === 'string' && app !== '').sort();
-  } catch {
+  } catch (e) {
+    console.error('getUserRoleApplications failed:', e);
     return [];
   }
 }
@@ -640,7 +662,8 @@ export async function addAuthorizedApp(
     const db = serverState.mongoClient.db(serverState.mongoDbName);
     await db.collection('authorizedApps').insertOne({ name, displayName, url, apiKey: nanoid(64), websocketEndpoint });
     return { success: true };
-  } catch {
+  } catch (e) {
+    console.error('addAuthorizedApp failed:', e);
     return { success: false };
   }
 }
@@ -651,7 +674,8 @@ export async function deleteAuthorizedApp(name: string): Promise<DbUpdateResult>
     const db = serverState.mongoClient.db(serverState.mongoDbName);
     await db.collection('authorizedApps').deleteOne({ name });
     return { success: true };
-  } catch {
+  } catch (e) {
+    console.error('deleteAuthorizedApp failed:', e);
     return { success: false };
   }
 }
@@ -662,7 +686,8 @@ export async function setUserRoles(userId: string, roles: RoleModel[]): Promise<
     const db = serverState.mongoClient.db(serverState.mongoDbName);
     await db.collection('users').updateOne({ userId }, { $set: { roles } });
     return { success: true };
-  } catch {
+  } catch (e) {
+    console.error('setUserRoles failed:', e);
     return { success: false };
   }
 }
@@ -688,7 +713,8 @@ export async function getUserByUserId(userId: string): Promise<UserWithPassword 
       profileImageUrl: user.profileImageUrl,
       emailVerified: user.emailVerified,
     };
-  } catch {
+  } catch (e) {
+    console.error('getUserByUserId failed:', e);
     return null;
   }
 }
@@ -699,7 +725,8 @@ export async function removeAuthCode(authCode: string): Promise<DbUpdateResult> 
     const db = serverState.mongoClient.db(serverState.mongoDbName);
     await db.collection('authCodes').deleteOne({ authCode });
     return { success: true };
-  } catch {
+  } catch (e) {
+    console.error('removeAuthCode failed:', e);
     return { success: false };
   }
 }
